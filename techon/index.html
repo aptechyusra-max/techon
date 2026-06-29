@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoGlow - Smart Room Control Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --surface2:  #1e2530;
+    --border:    #2a3140;
+    --text:      #e6edf3;
+    --muted:     #8b949e;
+    --accent:    #58a6ff;
+    --green:     #3fb950;
+    --glow:      #39d353;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2rem;
+    height: 64px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #58a6ff, #3fb950);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .greeting {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── BANNER ── */
+  .banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3.5rem 1rem 3rem;
+    background: linear-gradient(160deg, #0d1117 0%, #111827 50%, #0d1f18 100%);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .banner h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(63, 185, 80, 0.15);
+    color: var(--green);
+    border: 1px solid rgba(63, 185, 80, 0.35);
+    padding: 0.35rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── METRICS ── */
+  .metrics {
+    display: flex;
+    gap: 1.2rem;
+    padding: 1.8rem 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem 2.4rem;
+    min-width: 200px;
+    text-align: center;
+    flex: 1;
+    max-width: 260px;
+    transition: border-color 0.3s;
+  }
+
+  .metric-card:hover { border-color: var(--accent); }
+
+  .metric-card h3 {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.6rem;
+  }
+
+  .metric-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.2s;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    text-align: center;
+    padding: 2rem 1rem 0.5rem;
+  }
+
+  .section-header h2 {
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* ── GRID ── */
+  .appliance-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.4rem;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 960px) {
+    .appliance-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 560px) {
+    .appliance-grid { grid-template-columns: 1fr; padding: 1rem; }
+    .metrics { padding: 1.2rem 1rem; }
+  }
+
+  /* ── APPLIANCE CARD ── */
+  .appliance-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 2rem 1.5rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+    cursor: default;
+  }
+
+  .appliance-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+
+  /* ── IMAGE WRAPPER ── */
+  .img-wrap {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+    margin-bottom: 0.4rem;
+  }
+
+  .appliance-card:hover .img-wrap {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 3px var(--border);
+  }
+
+  .appliance-card.active-device:hover .img-wrap {
+    box-shadow: 0 0 16px rgba(57, 211, 83, 0.5), 0 0 0 3px rgba(57, 211, 83, 0.3);
+  }
+
+  .img-wrap img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    filter: invert(1) brightness(0.7);
+    transition: filter 0.3s, transform 0.3s;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .appliance-card:hover .img-wrap img {
+    filter: invert(1) brightness(1);
+    transform: scale(1.08) rotate(-3deg);
+  }
+
+  .appliance-card.active-device .img-wrap img {
+    filter: invert(1) brightness(1.2) sepia(0.4) hue-rotate(60deg);
+  }
+
+  .card-name {
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 0.4rem;
+  }
+
+  .status {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── INDICATOR ── */
+  .indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #444c56;
+    margin-top: 0.2rem;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  /* ── BUTTON ── */
+  .toggle-btn {
+    margin-top: 1rem;
+    padding: 0.6rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  .toggle-btn:active { transform: scale(0.97); }
+
+  /* Per-device button colors */
+  .card-ac     .toggle-btn { background: #656c81; color: #fff; }
+  .card-ac     .toggle-btn:hover { background: #047857; box-shadow: 0 4px 14px rgba(29,78,216,0.4); }
+
+  .card-lights .toggle-btn { background: #656c81; color: #fff; }
+  .card-lights .toggle-btn:hover { background: #047857; box-shadow: 0 4px 14px rgba(180,83,9,0.4); }
+
+  .card-gaming .toggle-btn { background: #656c81; color: #fff; }
+  .card-gaming .toggle-btn:hover { background: #047857; box-shadow: 0 4px 14px rgba(109,40,217,0.4); }
+
+  .card-purifier .toggle-btn { background: #656c81; color: #fff; }
+  .card-purifier .toggle-btn:hover { background: #047857; box-shadow: 0 4px 14px rgba(6,95,70,0.4); }
+
+  /* ── ACTIVE STATE ── */
+  .appliance-card.active-device {
+    border-color: var(--glow);
+    box-shadow: 0 0 0 1px rgba(57,211,83,0.2), 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .appliance-card.active-device .indicator {
+    background: var(--glow);
+    box-shadow: 0 0 8px var(--glow), 0 0 16px rgba(57,211,83,0.5);
+  }
+
+  .appliance-card.active-device .status { color: var(--glow); }
+
+  .appliance-card.active-device .img-wrap {
+    background: rgba(57, 211, 83, 0.1);
+  }
+
+  /* OFF button when active */
+  .appliance-card.active-device .toggle-btn {
+    background: #21262d !important;
+    color: #f85149 !important;
+    border: 1px solid #f85149;
+    box-shadow: none;
+  }
+
+  .appliance-card.active-device .toggle-btn:hover {
+    background: rgba(248,81,73,0.15) !important;
+    box-shadow: 0 4px 14px rgba(248,81,73,0.2) !important;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">EcoGlow</div>
+  <div class="greeting">Welcome Back, User!</div>
+</nav>
+
+<!-- BANNER -->
+<section class="banner">
+  <h1>Your Smart Home at a Glance</h1>
+  <span class="badge">Status: Eco-Optimized</span>
+</section>
+
+<!-- METRICS -->
+<section class="metrics">
+  <div class="metric-card">
+    <h3>Active Devices</h3>
+    <div id="deviceCount" class="metric-value">0</div>
+  </div>
+  <div class="metric-card">
+    <h3>Live Power Load</h3>
+    <div id="powerLoad" class="metric-value">0 W</div>
+  </div>
+</section>
+
+<!-- SECTION HEADER -->
+<div class="section-header">
+  <h2>Smart Home Appliances</h2>
+  <p>Control and monitor your smart devices with ease.</p>
+</div>
+
+<!-- APPLIANCE GRID -->
+<div class="appliance-grid">
+
+  <!-- Smart AC -->
+  <div class="appliance-card card-ac" data-power="1200">
+    <div class="img-wrap">
+      <img src="img/AC-removebg-preview.png" alt="Smart AC" class="W-100">
+    </div>
+    <div class="card-name">Smart AC</div>
+    <div class="status">Status: OFF</div>
+    <div class="indicator"></div>
+    <button class="toggle-btn">Turn ON</button>
+  </div>
+
+  <!-- Living Room Lights -->
+  <div class="appliance-card card-lights" data-power="60">
+    <div class="img-wrap">
+      <img src="img/images-removebg-preview (1).png" alt="Living Room Lights">
+    </div>
+    <div class="card-name">Living Room Lights</div>
+    <div class="status">Status: OFF</div>
+    <div class="indicator"></div>
+    <button class="toggle-btn">Turn ON</button>
+  </div>
+
+  <!-- Gaming Console -->
+  <div class="appliance-card card-gaming" data-power="300">
+    <div class="img-wrap">
+      <img src="img/Gaming_Console-removebg-preview.png" alt="Gaming Console">
+    </div>
+    <div class="card-name">Gaming Console</div>
+    <div class="status">Status: OFF</div>
+    <div class="indicator"></div>
+    <button class="toggle-btn">Turn ON</button>
+  </div>
+
+  <!-- Air Purifier -->
+  <div class="appliance-card card-purifier" data-power="80">
+    <div class="img-wrap">
+      <img src="img/images-removebg-preview.png" alt="Air Purifier">
+    </div>
+    <div class="card-name">Air Purifier</div>
+    <div class="status">Status: OFF</div>
+    <div class="indicator"></div>
+    <button class="toggle-btn">Turn ON</button>
+  </div>
+
+</div>
+
+<footer>EcoGlow &copy; 2025 — Smart Energy Control Panel</footer>
+
+<script>
+  const deviceCountEl = document.getElementById("deviceCount");
+  const powerLoadEl   = document.getElementById("powerLoad");
+
+  let activeDevices = 0;
+  let totalPower    = 0;
+
+  document.querySelectorAll(".appliance-card").forEach(function(card) {
+    var btn    = card.querySelector(".toggle-btn");
+    var status = card.querySelector(".status");
+    var power  = Number(card.dataset.power);
+
+    btn.addEventListener("click", function() {
+      var isOn = card.classList.contains("active-device");
+
+      if (!isOn) {
+        card.classList.add("active-device");
+        status.textContent = "Status: ON";
+        btn.textContent    = "Turn OFF";
+        activeDevices++;
+        totalPower += power;
+      } else {
+        card.classList.remove("active-device");
+        status.textContent = "Status: OFF";
+        btn.textContent    = "Turn ON";
+        activeDevices--;
+        totalPower -= power;
+      }
+
+      deviceCountEl.textContent = activeDevices;
+      powerLoadEl.textContent   = totalPower + " W";
+    });
+  });
+</script>
+
+</body>
+</html>
